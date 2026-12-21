@@ -1,6 +1,8 @@
 import { NextRequest } from 'next/server';
-import { getAuthContext, jsonOk } from '@/lib/api-utils';
+import { getAuthContext, jsonError, jsonOk } from '@/lib/api-utils';
 import { readFeatureTogglesState } from '@/lib/app-settings';
+import { ACCESS_COOKIE, REFRESH_COOKIE } from '@/lib/auth-session';
+import { hasSupabaseConfig } from '@/lib/supabase-env';
 import { getNotificationRetentionCutoffIso } from '@/lib/notification-server';
 import { buildMembershipInfo, type MembershipInfo, type MembershipInfoSource } from '@/lib/user/membership';
 import { ensureUserRecordRow } from '@/lib/user/profile-record';
@@ -54,8 +56,8 @@ async function loadViewerProfile(auth: Awaited<ReturnType<typeof getAuthContext>
     .maybeSingle();
 }
 
-async function loadViewerState(auth: Awaited<ReturnType<typeof getAuthContext>>) {
-  if (auth.authError) {
+async function loadViewerState(auth: Awaited<ReturnType<typeof getAuthContext>> | null) {
+  if (auth?.authError) {
     return {
       viewerLoaded: false,
       viewerSummary: null,
@@ -66,7 +68,7 @@ async function loadViewerState(auth: Awaited<ReturnType<typeof getAuthContext>>)
     };
   }
 
-  if (!auth.user) {
+  if (!auth?.user) {
     return {
       viewerLoaded: true,
       viewerSummary: null,
@@ -128,10 +130,16 @@ async function loadViewerState(auth: Awaited<ReturnType<typeof getAuthContext>>)
 }
 
 export async function GET(request: NextRequest) {
-  const auth = await getAuthContext(request);
+  const authConfigured = hasSupabaseConfig();
+  if (!authConfigured && (request.headers.has('authorization')
+    || request.cookies.has(ACCESS_COOKIE) || request.cookies.has(REFRESH_COOKIE))) {
+    return jsonError('账号服务尚未配置', 503);
+  }
+
+  const auth = authConfigured ? await getAuthContext(request) : null;
 
   const [featureToggleState, viewerState] = await Promise.all([
-    readFeatureTogglesState(),
+    authConfigured ? readFeatureTogglesState() : { loaded: true, toggles: {} },
     loadViewerState(auth),
   ]);
 
