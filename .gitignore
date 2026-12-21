@@ -1,0 +1,80 @@
+# dependencies
+/node_modules
+**/node_modules
+/.pnp
+.pnp.js
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+packages/*/dist/
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# local env files
+.env*.local
+.env
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+*~
+.trae
+
+# worktrees
+.worktrees
+.release
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# pnpm cache
+.pnpm-store
+
+# docs
+docs/*
+
+# AI
+.claude
+**/CLAUDE.md
+.ace-tool/
+
+# OpenNext (Cloudflare Pages build artifacts)
+.open-next/
+
+# Cloudflare / wrangler
+.wrangler/
+.dev.vars
+.dev.vars.*
+
+# Local runtime files and private configuration
+*.log
+*.pid
+/logs/
+/supabase/.temp/
+.env.*
+!.env.example

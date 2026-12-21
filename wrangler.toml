@@ -1,0 +1,9 @@
+name = "mingai-app"
+compatibility_date = "2025-04-01"
+compatibility_flags = ["nodejs_compat"]
+pages_build_output_dir = ".open-next/assets"
+
+# 注意：
+# - 上述 environment variables 不能写在这里（wrangler.toml 不接受运行时 env）
+# - 所有运行时环境变量（SUPABASE_URL / API keys 等）必须在 Cloudflare Dashboard 上配置
+# - Dashboard → Pages → 你的项目 → Settings → Environment variables

@@ -1,0 +1,59 @@
+# 不要上传到 Vercel 的目录和文件
+
+# 部署相关（Vercel 自动处理）
+Dockerfile
+docker-compose.yml
+docker-compose.web.yml
+docker-compose.mcp.yml
+.dockerignore
+deno-edge.d.ts
+
+# 文档与许可证（仓库级文件，部署不需要）
+README.md
+README.en.md
+LICENSE
+LICENSE-AGPL-3.0.txt
+AGENTS.md
+
+# 本地开发产物
+.next
+node_modules
+.devcontainer
+.vscode
+.idea
+
+# 测试文件
+src/tests
+packages/core/tests
+packages/mcp/tests
+packages/mcp-server/tests
+test-*.cjs
+test-*.js
+test-*.mjs
+scripts/tests
+.codex-dev.log
+.codex-dev.pid
+server.log
+.nohup-test.log
+dev.log
+
+# 移动端构建产物（iOS/Android，部署不需要）
+android
+ios
+capacitor-www
+
+# 个人敏感数据
+.env
+.env.local
+.env.*.local
+
+# Git 元数据
+.git
+.gitignore
+
+# Skills / scripts 不需要
+skills
+scripts
+
+# Supabase SQL 备份
+supabase
