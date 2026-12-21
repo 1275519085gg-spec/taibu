@@ -64,6 +64,7 @@ export function RegisterForm({
     sendingCode,
     countdown,
     loading,
+    showVerificationCode = true,
 }: RegisterFormProps) {
     return (
         <>
