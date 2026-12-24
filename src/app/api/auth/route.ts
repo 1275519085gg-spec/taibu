@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import type { Session } from '@supabase/supabase-js';
-import { createAnonClient, createAuthedClient, getAuthAdminClient } from '@/lib/api-utils';
+import { createAnonClient, createAuthedClient, getAuthAdminClient, getSystemAdminClient } from '@/lib/api-utils';
+import { getClientIP } from '@/lib/rate-limit';
 import {
   ACCESS_COOKIE,
   REFRESH_COOKIE,
@@ -111,6 +112,23 @@ export async function POST(request: NextRequest) {
           'Direct signup is disabled. Set NEXT_PUBLIC_TAIBU_DIRECT_SIGNUP=true or use the verification-code flow.',
           403,
           'DIRECT_SIGNUP_DISABLED',
+        );
+      }
+
+      // This flow uses the privileged Auth admin API. Enforce a durable daily
+      // per-IP limit first; fail closed so a database/config error cannot turn
+      // the public signup route into an unbounded account-creation endpoint.
+      const clientIp = getClientIP(request);
+      if (clientIp === 'unknown') {
+        return authFailure('Unable to verify client address', 400, 'CLIENT_ADDRESS_REQUIRED');
+      }
+      const { data: signupLimit, error: signupLimitError } = await getSystemAdminClient()
+        .rpc('consume_signup_slot_as_admin', { p_identifier: clientIp });
+      if (signupLimitError || !signupLimit?.allowed) {
+        return authFailure(
+          signupLimitError ? 'Account creation is temporarily unavailable. Please try again later.' : 'Too many accounts created from this network. Try again tomorrow.',
+          signupLimitError ? 503 : 429,
+          signupLimitError ? 'SIGNUP_LIMIT_UNAVAILABLE' : 'SIGNUP_RATE_LIMITED',
         );
       }
 
