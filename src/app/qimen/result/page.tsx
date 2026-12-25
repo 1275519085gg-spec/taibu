@@ -14,7 +14,7 @@ import { MarkdownContent } from '@/components/ui/MarkdownContent';
 import { ModelSelector } from '@/components/ui/ModelSelector';
 import { SoundWaveLoader } from '@/components/ui/SoundWaveLoader';
 import { ThinkingBlock } from '@/components/chat/ThinkingBlock';
-import { AuthModal } from '@/components/auth/AuthModal';
+import { startOneAuthLogin } from '@/lib/auth';
 import { CreditsModal } from '@/components/ui/CreditsModal';
 import { AddToKnowledgeBaseModal } from '@/components/knowledge-base/AddToKnowledgeBaseModal';
 import { useKnowledgeBaseFeatureEnabled } from '@/components/knowledge-base/useKnowledgeBaseFeatureEnabled';
@@ -94,7 +94,6 @@ export default function QimenResultPage() {
     const [interpretationReasoning, setInterpretationReasoning] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    const [showAuthModal, setShowAuthModal] = useState(false);
     const [showCreditsModal, setShowCreditsModal] = useState(false);
     const [showKbModal, setShowKbModal] = useState(false);
     const [copied, setCopied] = useState(false);
@@ -341,7 +340,7 @@ export default function QimenResultPage() {
                             {sessionLoading || membershipPending ? (
                                 <SoundWaveLoader variant="inline" />
                             ) : !currentUser ? (
-                                <button onClick={() => setShowAuthModal(true)} className="px-8 py-2.5 bg-[#2383e2] text-white text-sm font-bold rounded-md hover:bg-[#2383e2]/90 transition-colors">登录解锁 AI 深度解读</button>
+                                <button onClick={startOneAuthLogin} className="px-8 py-2.5 bg-[#2383e2] text-white text-sm font-bold rounded-md hover:bg-[#2383e2]/90 transition-colors">登录解锁 AI 深度解读</button>
                             ) : (
                                 <button onClick={handleGetInterpretation} disabled={isLoading || membershipPending} className="inline-flex items-center gap-2 px-8 py-2.5 bg-[#2383e2] text-white text-sm font-bold rounded-md hover:bg-[#2383e2]/90 transition-all active:scale-95 disabled:opacity-50"><Sparkles className="w-4 h-4" />获取 AI 解读</button>
                             )}
@@ -350,7 +349,6 @@ export default function QimenResultPage() {
                 </div>
             </div>
 
-            <AuthModal isOpen={showAuthModal} onClose={() => setShowAuthModal(false)} />
             <CreditsModal isOpen={showCreditsModal} onClose={() => setShowCreditsModal(false)} />
             {knowledgeBaseEnabled && result.chartId && <AddToKnowledgeBaseModal open={showKbModal} onClose={() => setShowKbModal(false)} sourceTitle={result.question || '奇门遁甲排盘'} sourceType="qimen_chart" sourceId={result.chartId} />}
             <CopyTextModal

@@ -32,7 +32,7 @@ import { generateFortuneInterpretation } from '@/lib/divination/fortune-interpre
 import { getCalendarAlmanac } from '@/lib/divination/calendar';
 
 import type { FortuneLevel } from '@/types';
-import { AuthModal } from '@/components/auth/AuthModal';
+import { startOneAuthLogin } from '@/lib/auth';
 import { useToast } from '@/components/ui/Toast';
 import { loadPrimarySavedBaziChart, loadSavedBaziChart, type SavedBaziChart } from '@/lib/user/charts-client';
 import { useFeatureToggles } from '@/lib/hooks/useFeatureToggles';
@@ -77,7 +77,6 @@ function DailyPageContent() {
     const [interpretationMode, setInterpretationMode] = useState<InterpretationMode>('colloquial');
     const [reloadToken, setReloadToken] = useState(0);
 
-    const [showAuthModal, setShowAuthModal] = useState(false);
     const { showToast } = useToast();
 
     // 初始化
@@ -473,7 +472,7 @@ function DailyPageContent() {
                                 登录即可解锁 AI 智能对话，针对您的命盘进行深度的一对一分析。
                             </p>
                             <button
-                                onClick={() => setShowAuthModal(true)}
+                                onClick={startOneAuthLogin}
                                 className="px-6 py-2 bg-[#2383e2] text-white text-sm font-medium rounded-md hover:bg-[#2383e2]/90 active:bg-[#1a65b0] transition-colors"
                             >
                                 立即登录
@@ -483,10 +482,6 @@ function DailyPageContent() {
                 </section>
             </div>
 
-            <AuthModal
-                isOpen={showAuthModal}
-                onClose={() => setShowAuthModal(false)}
-            />
         </div>
     );
 }

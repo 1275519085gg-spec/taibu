@@ -21,7 +21,7 @@ import {
   fetchCheckinStatus,
   performCheckinAction,
 } from '@/components/checkin/checkin-client';
-import { AuthModal } from '@/components/auth/AuthModal';
+import { startOneAuthLogin } from '@/lib/auth';
 import { CheckinModal } from '@/components/checkin/CheckinModal';
 import { CreditProgressBar } from '@/components/membership/CreditProgressBar';
 import { CreditTransactionsPanel } from '@/components/membership/CreditTransactionsPanel';
@@ -176,7 +176,6 @@ export default function UpgradePanel() {
   const [loading, setLoading] = useState(true);
   const [checkinLoading, setCheckinLoading] = useState(false);
   const [checkinSubmitting, setCheckinSubmitting] = useState(false);
-  const [showAuthModal, setShowAuthModal] = useState(false);
   const [showKeyModal, setShowKeyModal] = useState(false);
   const [showCheckinModal, setShowCheckinModal] = useState(false);
   const [transactionsRefreshKey, setTransactionsRefreshKey] = useState(0);
@@ -397,7 +396,7 @@ export default function UpgradePanel() {
 
   const handleCheckinClick = () => {
     if (!user) {
-      setShowAuthModal(true);
+      startOneAuthLogin();
       return;
     }
     if (!checkinStatus?.canCheckin || checkinSubmitting) {
@@ -552,7 +551,7 @@ export default function UpgradePanel() {
           <ActionButton
             onClick={() => {
               if (!user) {
-                setShowAuthModal(true);
+                startOneAuthLogin();
                 return;
               }
               setShowKeyModal(true);
@@ -596,10 +595,6 @@ export default function UpgradePanel() {
 
       <CreditTransactionsPanel pageSize={5} refreshKey={transactionsRefreshKey} />
 
-      <AuthModal
-        isOpen={showAuthModal}
-        onClose={() => setShowAuthModal(false)}
-      />
 
       <KeyActivationModal
         isOpen={showKeyModal}

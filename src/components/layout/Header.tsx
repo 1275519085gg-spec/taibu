@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { useTheme } from '@/components/ui/ThemeProvider';
-import { AuthModal } from '@/components/auth/AuthModal';
+import { startOneAuthLogin } from '@/lib/auth';
 import { useSessionSafe } from '@/components/providers/ClientProviders';
 import { useHeaderMenuSafe } from '@/components/layout/HeaderMenuContext';
 import { useAnnouncementCenterSafe } from '@/components/providers/AnnouncementPopupHost';
@@ -107,7 +107,6 @@ export function Header() {
     const pathname = usePathname();
     const router = useRouter();
     const { theme, toggleTheme } = useTheme();
-    const [showAuthModal, setShowAuthModal] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);
     const menuRef = useRef<HTMLDivElement>(null);
     const { user } = useSessionSafe();
@@ -295,7 +294,8 @@ export function Header() {
                     ) : (
                         // 未登录：显示登录按钮
                         <button
-                            onClick={() => setShowAuthModal(true)}
+                            onClick={startOneAuthLogin}
+                            aria-label="登录"
                             className="
                                 flex items-center gap-1.5 px-3 py-1.5 rounded-lg
                                 text-sm font-medium
@@ -311,11 +311,6 @@ export function Header() {
                 </div>
             </header>
 
-            {/* 登录弹窗 */}
-            <AuthModal
-                isOpen={showAuthModal}
-                onClose={() => setShowAuthModal(false)}
-            />
         </>
     );
 }

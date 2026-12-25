@@ -1,14 +1,14 @@
-import { NextResponse } from 'next/server';
+import { type NextRequest, NextResponse } from 'next/server';
 import { jsonError } from '@/lib/api-utils';
 import { beginOneAuthLogin, getOneAuthAppOrigin, ONEAUTH_CALLBACK_PATH, ONEAUTH_STATE_COOKIE, ONEAUTH_STATE_TTL } from '@/lib/oauth/oneauth';
 
 export const dynamic = 'force-dynamic';
 
-export function GET() {
+export function GET(request: NextRequest) {
   const origin = getOneAuthAppOrigin();
-  if (!origin) return jsonError('OneAuth 登录尚未配置', 503);
+  if (!origin) return new NextResponse(null, { status: 303, headers: { Location: '/auth/login', 'Cache-Control': 'no-store' } });
 
-  const login = beginOneAuthLogin(origin);
+  const login = beginOneAuthLogin(origin, request.nextUrl.searchParams.get('returnTo'));
   if (!login) return jsonError('登录请求过多，请稍后重试', 503);
 
   const response = NextResponse.redirect(login.location, 303);

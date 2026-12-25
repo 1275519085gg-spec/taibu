@@ -25,7 +25,7 @@ import { ResultTabs, type ResultTab } from '@/components/bazi/result/ResultTabs'
 import { BasicInfoSection } from '@/components/bazi/result/BasicInfoSection';
 import { ProfessionalSection } from '@/components/bazi/result/ProfessionalSection';
 import { ResultFooterLinks } from '@/components/bazi/result/ResultFooterLinks';
-import { AuthModal } from '@/components/auth/AuthModal';
+import { startOneAuthLogin } from '@/lib/auth';
 import { useToast } from '@/components/ui/Toast';
 import { useHeaderMenu } from '@/components/layout/HeaderMenuContext';
 import { CaseNotesSection } from '@/components/bazi/result/CaseNotesSection';
@@ -62,7 +62,6 @@ function BaziResultContent() {
     const [savedPersonalityAnalysis, setSavedPersonalityAnalysis] = useState<string | null>(null);
     const [savedPersonalityReasoning, setSavedPersonalityReasoning] = useState<string | null>(null);
     const [savedPersonalityModelId, setSavedPersonalityModelId] = useState<string | null>(null);
-    const [showAuthModal, setShowAuthModal] = useState(false);
     const [copied, setCopied] = useState(false);
     const [copyDetailLevel, setCopyDetailLevel] = useState<ChartTextDetailLevel>('default');
     const [showCopyModal, setShowCopyModal] = useState(false);
@@ -350,7 +349,7 @@ function BaziResultContent() {
 
         if (!session?.user) {
             showToast('warning', '请先登录后再保存命盘');
-            setShowAuthModal(true);
+            startOneAuthLogin();
             return;
         }
 
@@ -659,7 +658,7 @@ function BaziResultContent() {
                             hasKnownBirthTime={!isUnknownTime}
                             onSaveWuxingAnalysis={setSavedWuxingAnalysis}
                             onSavePersonalityAnalysis={setSavedPersonalityAnalysis}
-                            onLoginRequired={() => setShowAuthModal(true)}
+                            onLoginRequired={startOneAuthLogin}
                         />
                     </div>
                 )}
@@ -704,10 +703,6 @@ function BaziResultContent() {
                 onChange={setCopyDetailLevel}
                 onClose={() => setShowCopyModal(false)}
                 onConfirm={handleConfirmCopy}
-            />
-            <AuthModal
-                isOpen={showAuthModal}
-                onClose={() => setShowAuthModal(false)}
             />
         </div>
     );

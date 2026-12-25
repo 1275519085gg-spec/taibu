@@ -7,13 +7,23 @@ const origin = 'https://taibu.example';
 const issuer = 'https://oneauth.minapp.xin';
 
 test('OneAuth binds the callback to the original browser and consumes the state once', () => {
-  const login = beginOneAuthLogin(origin);
+  const login = beginOneAuthLogin(origin, '/bazi/result?tab=analysis#result');
   assert.ok(login);
   const callback = new URL(login.location).searchParams.get('return_to');
 
   assert.equal(consumeOneAuthLogin(login.state, 'wrong cookie'), null);
-  assert.equal(consumeOneAuthLogin(login.state, login.state), callback);
+  const pending = consumeOneAuthLogin(login.state, login.state);
+  assert.equal(pending?.callback, callback);
+  assert.equal(pending?.returnTo, origin + '/bazi/result?tab=analysis#result');
   assert.equal(consumeOneAuthLogin(login.state, login.state), null);
+});
+
+test('OneAuth returns to the local homepage for external targets', () => {
+  for (const path of ['//external.example', '/\\external.example', 'https://external.example']) {
+    const login = beginOneAuthLogin(origin, path);
+    assert.ok(login);
+    assert.equal(consumeOneAuthLogin(login.state, login.state)?.returnTo, origin);
+  }
 });
 
 test('OneAuth verifies the issuer key, callback audience and short token lifetime', async (t) => {

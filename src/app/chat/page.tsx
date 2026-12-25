@@ -6,9 +6,9 @@
  */
 'use client';
 
-import { createElement, useEffect, useState } from 'react';
+import { createElement, useEffect } from 'react';
 import { BookOpenText, RefreshCw } from 'lucide-react';
-import { AuthModal } from '@/components/auth/AuthModal';
+import { startOneAuthLogin } from '@/lib/auth';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useToast } from '@/components/ui/Toast';
 import { useSessionSafe } from '@/components/providers/ClientProviders';
@@ -90,7 +90,6 @@ export default function ChatPage() {
     }, [aiPersonalizationEnabled, clearMenuItems, knowledgeBaseEnabled, membership?.type, router, setMenuItems]);
 
     const isCreditLocked = typeof credits === 'number' && credits <= 0 && !state.customProviderActive;
-    const [showAuthModal, setShowAuthModal] = useState(false);
 
     if (bootstrapLocked) {
         return (
@@ -115,10 +114,6 @@ export default function ChatPage() {
                         </button>
                     </div>
                 </div>
-                <AuthModal
-                    isOpen={showAuthModal}
-                    onClose={() => setShowAuthModal(false)}
-                />
             </>
         );
     }
@@ -141,7 +136,7 @@ export default function ChatPage() {
                 onArchiveMessage={state.activeConversationId && knowledgeBaseEnabled ? messaging.handleArchiveMessage : undefined}
                 onSend={messaging.handleSend}
                 onStop={messaging.handleStop}
-                onAuthRequired={!userId ? () => setShowAuthModal(true) : undefined}
+                onAuthRequired={!userId ? startOneAuthLogin : undefined}
                 onRetryConversationLoad={state.retryConversationLoad}
                 inputValue={state.inputValue}
                 onInputChange={state.setInputValue}
@@ -182,10 +177,6 @@ export default function ChatPage() {
             <CreditsModal
                 isOpen={state.showCreditsModal}
                 onClose={() => state.setShowCreditsModal(false)}
-            />
-            <AuthModal
-                isOpen={showAuthModal}
-                onClose={() => setShowAuthModal(false)}
             />
         </>
     );

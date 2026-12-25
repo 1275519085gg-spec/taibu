@@ -15,8 +15,7 @@ import { buildZiweiCanonicalJSON, calculateZiweiChartBundle, generateZiweiChartT
 import type { Gender, CalendarType } from '@/types';
 import { ZiweiChartGrid } from '@/components/ziwei/ZiweiChartGrid';
 import { ZiweiHoroscopePanel, type HoroscopeInfo, type HoroscopeHighlight } from '@/components/ziwei/ZiweiHoroscopePanel';
-import { supabase } from '@/lib/auth';
-import { AuthModal } from '@/components/auth/AuthModal';
+import { startOneAuthLogin, supabase } from '@/lib/auth';
 import { useToast } from '@/components/ui/Toast';
 import { useHeaderMenu } from '@/components/layout/HeaderMenuContext';
 import { getDayCount } from '@/lib/date-utils';
@@ -49,7 +48,6 @@ function ZiweiResultContent() {
     const [copyDetailLevel, setCopyDetailLevel] = useState<ChartTextDetailLevel>('default');
     const [copied, setCopied] = useState(false);
     const [showCopyModal, setShowCopyModal] = useState(false);
-    const [showAuthModal, setShowAuthModal] = useState(false);
     const contentRef = useRef<HTMLDivElement>(null);
     const { showToast } = useToast();
 
@@ -239,7 +237,7 @@ function ZiweiResultContent() {
     const handleSave = useCallback(async () => {
         if (saving || !output || !resolvedFormData) return;
         const { data: { session } } = await supabase.auth.getSession();
-        if (!session?.user) { showToast('warning', '请先登录后再保存命盘'); setShowAuthModal(true); return; }
+        if (!session?.user) { showToast('warning', '请先登录后再保存命盘'); startOneAuthLogin(); return; }
         setSaving(true);
         try {
             const payload = {
@@ -449,7 +447,6 @@ function ZiweiResultContent() {
                 onClose={() => setShowCopyModal(false)}
                 onConfirm={handleConfirmCopy}
             />
-            <AuthModal isOpen={showAuthModal} onClose={() => setShowAuthModal(false)} />
         </div>
     );
 }

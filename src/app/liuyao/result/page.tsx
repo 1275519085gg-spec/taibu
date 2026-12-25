@@ -34,7 +34,7 @@ import { useSessionMembership } from '@/lib/hooks/useSessionMembership';
 import { readPersistentSessionJSON, updatePersistentSessionJSON } from '@/lib/cache/persistent-session-storage';
 import { exportElementToPDF } from '@/lib/export-pdf';
 import { useToast } from '@/components/ui/Toast';
-import { AuthModal } from '@/components/auth/AuthModal';
+import { startOneAuthLogin } from '@/lib/auth';
 import { AddToKnowledgeBaseModal } from '@/components/knowledge-base/AddToKnowledgeBaseModal';
 import { useKnowledgeBaseFeatureEnabled } from '@/components/knowledge-base/useKnowledgeBaseFeatureEnabled';
 import { useHeaderMenu } from '@/components/layout/HeaderMenuContext';
@@ -71,7 +71,6 @@ export default function ResultPage() {
     const [showTraditional, setShowTraditional] = useState(true);
     const [selectedModel, setSelectedModel] = useState(DEFAULT_MODEL_ID);
     const [reasoningEnabled, setReasoningEnabled] = useState(false);
-    const [showAuthModal, setShowAuthModal] = useState(false);
     const [kbModalOpen, setKbModalOpen] = useState(false);
     const [showCreditsModal, setShowCreditsModal] = useState(false);
     const [showTermsModal, setShowTermsModal] = useState(false);
@@ -393,7 +392,7 @@ export default function ResultPage() {
                             {user === null ? (
                                 <div className="max-w-sm mx-auto space-y-4">
                                     <p className="text-sm text-foreground/40">登录后解锁 AI 深度解读卦象天机</p>
-                                    <button onClick={() => setShowAuthModal(true)} className="w-full py-2 bg-[#2383e2] text-white text-sm font-medium rounded-md hover:bg-[#2383e2]/90 transition-colors">立即登录</button>
+                                    <button onClick={startOneAuthLogin} className="w-full py-2 bg-[#2383e2] text-white text-sm font-medium rounded-md hover:bg-[#2383e2]/90 transition-colors">立即登录</button>
                                 </div>
                             ) : (
                                 <button onClick={handleGetInterpretation} disabled={isLoading || !canAnalyze || membershipPending} className="inline-flex items-center gap-2 px-8 py-2.5 bg-[#2383e2] text-white text-sm font-bold rounded-md hover:bg-[#2383e2]/90 transition-all active:scale-95 disabled:opacity-50"><Sparkles className="w-4 h-4" />获取 AI 解读</button>
@@ -428,7 +427,6 @@ export default function ResultPage() {
                 </div>
             )}
 
-            <AuthModal isOpen={showAuthModal} onClose={() => setShowAuthModal(false)} />
             <CreditsModal isOpen={showCreditsModal} onClose={() => setShowCreditsModal(false)} />
             {knowledgeBaseEnabled && divinationId && <AddToKnowledgeBaseModal open={kbModalOpen} onClose={() => setKbModalOpen(false)} sourceTitle={result.question || '六爻占卜'} sourceType="liuyao_divination" sourceId={divinationId} />}
             <CopyTextModal

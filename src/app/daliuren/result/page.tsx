@@ -17,7 +17,7 @@ import { MarkdownContent } from '@/components/ui/MarkdownContent';
 import { SoundWaveLoader } from '@/components/ui/SoundWaveLoader';
 import { ThinkingBlock } from '@/components/chat/ThinkingBlock';
 import { useStreamingResponse, isCreditsError } from '@/lib/hooks/useStreamingResponse';
-import { AuthModal } from '@/components/auth/AuthModal';
+import { startOneAuthLogin } from '@/lib/auth';
 import { CreditsModal } from '@/components/ui/CreditsModal';
 import { useHeaderMenu } from '@/components/layout/HeaderMenuContext';
 import { useAnalysisSnapshot } from '@/lib/hooks/useAnalysisSnapshot';
@@ -48,7 +48,6 @@ export default function DaliurenResultPage() {
     const [isLoading, setIsLoading] = useState(true);
     const [modelId, setModelId] = useState<string>(DEFAULT_MODEL_ID);
     const [reasoningEnabled, setReasoningEnabled] = useState(false);
-    const [showAuthModal, setShowAuthModal] = useState(false);
     const [showCreditsModal, setShowCreditsModal] = useState(false);
     const [divinationId, setDivinationId] = useState<string | undefined>();
     const [conversationId, setConversationId] = useState<string | undefined>();
@@ -153,7 +152,7 @@ export default function DaliurenResultPage() {
     });
 
     const handleInterpret = useCallback(async () => {
-        if (!result || !userId) { if (!userId) setShowAuthModal(true); return; }
+        if (!result || !userId) { if (!userId) startOneAuthLogin(); return; }
         setError(null);
         setInterpretation(null);
         setInterpretationReasoning(null);
@@ -298,12 +297,11 @@ export default function DaliurenResultPage() {
                         </div>
                     ) : (
                         <div className="py-12 text-center space-y-6">
-                            {sessionLoading || membershipPending ? <SoundWaveLoader variant="inline" /> : !userId ? <button onClick={() => setShowAuthModal(true)} className="px-8 py-2.5 bg-[#2383e2] text-white text-sm font-bold rounded-md hover:bg-[#2383e2]/90 transition-colors">登录解锁 AI 解读</button> : <button onClick={handleInterpret} disabled={membershipPending} className="px-8 py-2.5 bg-[#2383e2] text-white text-sm font-bold rounded-md hover:bg-[#2383e2]/90 transition-all active:scale-95 disabled:opacity-50 flex items-center gap-2 mx-auto"><Sparkles className="w-4 h-4" />获取 AI 解读</button>}
+                            {sessionLoading || membershipPending ? <SoundWaveLoader variant="inline" /> : !userId ? <button onClick={startOneAuthLogin} className="px-8 py-2.5 bg-[#2383e2] text-white text-sm font-bold rounded-md hover:bg-[#2383e2]/90 transition-colors">登录解锁 AI 解读</button> : <button onClick={handleInterpret} disabled={membershipPending} className="px-8 py-2.5 bg-[#2383e2] text-white text-sm font-bold rounded-md hover:bg-[#2383e2]/90 transition-all active:scale-95 disabled:opacity-50 flex items-center gap-2 mx-auto"><Sparkles className="w-4 h-4" />获取 AI 解读</button>}
                         </div>
                     )}
                 </div>
             </div>
-            <AuthModal isOpen={showAuthModal} onClose={() => setShowAuthModal(false)} />
             <CreditsModal isOpen={showCreditsModal} onClose={() => setShowCreditsModal(false)} />
             <CopyTextModal
                 isOpen={showCopyModal}

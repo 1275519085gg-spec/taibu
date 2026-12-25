@@ -11,7 +11,7 @@ export const ONEAUTH_STATE_COOKIE = 'taibu-oneauth-state';
 export const ONEAUTH_CALLBACK_PATH = '/api/auth/oneauth/callback';
 export const ONEAUTH_STATE_TTL = 600;
 
-type PendingLogin = { callback: string; expiresAt: number };
+type PendingLogin = { callback: string; returnTo: string; expiresAt: number };
 const runtime = globalThis as typeof globalThis & { taibuOneAuthLogins?: Map<string, PendingLogin> };
 const pendingLogins = runtime.taibuOneAuthLogins ??= new Map<string, PendingLogin>();
 
@@ -22,7 +22,7 @@ export function getOneAuthAppOrigin(): string | null {
   return url.protocol === 'https:' && url.origin === value ? value : null;
 }
 
-export function beginOneAuthLogin(origin: string) {
+export function beginOneAuthLogin(origin: string, returnTo: string | null = null) {
   const now = Date.now();
   for (const [state, login] of pendingLogins) {
     if (login.expiresAt <= now) pendingLogins.delete(state);
@@ -32,18 +32,26 @@ export function beginOneAuthLogin(origin: string) {
   const state = randomBytes(32).toString('hex');
   const callback = new URL(ONEAUTH_CALLBACK_PATH, origin);
   callback.searchParams.set('state', state);
-  pendingLogins.set(state, { callback: callback.href, expiresAt: now + ONEAUTH_STATE_TTL * 1000 });
+  const destination = returnTo && /^\/(?![\/\\])/.test(returnTo) && !/[\x00-\x1f\x7f]/.test(returnTo) && returnTo.length <= 2048
+    ? new URL(returnTo, origin)
+    : null;
+  const sameOrigin = destination?.origin === origin;
+  pendingLogins.set(state, {
+    callback: callback.href,
+    returnTo: sameOrigin && destination ? destination.href : origin,
+    expiresAt: now + ONEAUTH_STATE_TTL * 1000,
+  });
 
   const login = new URL('/login', ONEAUTH_ISSUER);
   login.searchParams.set('return_to', callback.href);
   return { state, location: login.href };
 }
 
-export function consumeOneAuthLogin(state: string | null, cookie: string | undefined): string | null {
+export function consumeOneAuthLogin(state: string | null, cookie: string | undefined): PendingLogin | null {
   if (!state || cookie !== state) return null;
   const login = pendingLogins.get(state);
   pendingLogins.delete(state);
-  return login && login.expiresAt > Date.now() ? login.callback : null;
+  return login && login.expiresAt > Date.now() ? login : null;
 }
 
 async function getOneAuthPublicKey(): Promise<ReturnType<typeof createPublicKey>> {

@@ -521,7 +521,7 @@ export async function sendOTP(
     try {
         if (type === 'signup') {
             // 不带 emailRedirectTo：让 Supabase 发 6 位验证码而不是 magic link。
-            // 验证码在 AuthModal 的 verify-register 流程里被 verifyOTP(email, token, 'signup') 校验。
+            // 验证码在原账号表单的 verify-register 流程里被 verifyOTP(email, token, 'signup') 校验。
             // 想恢复 magic link：把以下 options 改成：
             //   { shouldCreateUser: true, emailRedirectTo: window.location.origin + '/auth/callback' }
             const { error } = await supabase.auth.signInWithOtp({
@@ -745,4 +745,11 @@ function getErrorMessage(code: string): string {
     };
 
     return errorMessages[code] || code;
+}
+
+export function startOneAuthLogin() {
+    const { pathname, search } = window.location;
+    const returnTo = pathname.startsWith('/auth/') ? '/' : pathname + search;
+    const params = new URLSearchParams({ returnTo });
+    window.location.assign(`/api/auth/oneauth?${params}`);
 }

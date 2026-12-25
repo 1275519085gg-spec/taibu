@@ -23,7 +23,7 @@ import {
 import { readSessionJSON } from '@/lib/cache/session-storage';
 import { DEFAULT_MODEL_ID } from '@/lib/ai/ai-config';
 import { useSessionMembership } from '@/lib/hooks/useSessionMembership';
-import { AuthModal } from '@/components/auth/AuthModal';
+import { startOneAuthLogin } from '@/lib/auth';
 import { AddToKnowledgeBaseModal } from '@/components/knowledge-base/AddToKnowledgeBaseModal';
 import { useKnowledgeBaseFeatureEnabled } from '@/components/knowledge-base/useKnowledgeBaseFeatureEnabled';
 import { useHeaderMenu } from '@/components/layout/HeaderMenuContext';
@@ -47,7 +47,6 @@ export default function HepanResultPage() {
         <p data-testid="analysis-error" className="text-red-500 text-sm mb-4 bg-red-500/10 p-3 rounded-lg border border-red-500/20">{error}</p>
     ) : null;
     const [conversationId, setConversationId] = useState<string | null>(null);
-    const [showAuthModal, setShowAuthModal] = useState(false);
     const [kbModalOpen, setKbModalOpen] = useState(false);
     const [showCreditsModal, setShowCreditsModal] = useState(false);
     // 使用共享的流式响应 hook
@@ -369,7 +368,7 @@ export default function HepanResultPage() {
                                         登录后获取 AI 对您关系的深度剖析与个性化建议
                                     </p>
                                     <button
-                                        onClick={() => setShowAuthModal(true)}
+                                        onClick={startOneAuthLogin}
                                         className="w-full py-3 rounded-xl bg-accent text-white font-medium hover:bg-accent/90 transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-accent/20"
                                     >
                                         登录 / 注册
@@ -428,10 +427,6 @@ export default function HepanResultPage() {
                 />
             )}
 
-            <AuthModal
-                isOpen={showAuthModal}
-                onClose={() => setShowAuthModal(false)}
-            />
 
             <CreditsModal
                 isOpen={showCreditsModal}

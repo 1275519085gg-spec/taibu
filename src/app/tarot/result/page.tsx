@@ -18,7 +18,7 @@ import { ModelSelector } from '@/components/ui/ModelSelector';
 import { DEFAULT_MODEL_ID } from '@/lib/ai/ai-config';
 import { useSessionMembership } from '@/lib/hooks/useSessionMembership';
 import { ThinkingBlock } from '@/components/chat/ThinkingBlock';
-import { AuthModal } from '@/components/auth/AuthModal';
+import { startOneAuthLogin } from '@/lib/auth';
 import { AddToKnowledgeBaseModal } from '@/components/knowledge-base/AddToKnowledgeBaseModal';
 import { useKnowledgeBaseFeatureEnabled } from '@/components/knowledge-base/useKnowledgeBaseFeatureEnabled';
 import { useHeaderMenu } from '@/components/layout/HeaderMenuContext';
@@ -71,7 +71,6 @@ function TarotResultContent() {
     const [historyMissing, setHistoryMissing] = useState(false);
     const [selectedModel, setSelectedModel] = useState(DEFAULT_MODEL_ID);
     const [reasoningEnabled, setReasoningEnabled] = useState(false);
-    const [showAuthModal, setShowAuthModal] = useState(false);
     const [kbModalOpen, setKbModalOpen] = useState(false);
     const [showCreditsModal, setShowCreditsModal] = useState(false);
     const [copied, setCopied] = useState(false);
@@ -151,7 +150,7 @@ function TarotResultContent() {
     }, [birthDate, canonicalReading, drawnCards, numerology, question, seed, selectedSpread]);
 
     const handleInterpret = async () => {
-        if (drawnCards.length === 0 || !user) { if (!user) setShowAuthModal(true); return; }
+        if (drawnCards.length === 0 || !user) { if (!user) startOneAuthLogin(); return; }
         setIsInterpreting(true); streaming.reset(); setInterpretationReasoning(null); setInterpretation('');
         try {
             const baseBody = {
@@ -334,7 +333,7 @@ function TarotResultContent() {
                     ) : (
                         <div className="py-12 text-center space-y-6">
                             {!userId ? (
-                                <button onClick={() => setShowAuthModal(true)} className="px-8 py-2.5 bg-[#2383e2] text-white text-sm font-bold rounded-md hover:bg-[#2383e2]/90 transition-colors">登录解锁 AI 深度解读</button>
+                                <button onClick={startOneAuthLogin} className="px-8 py-2.5 bg-[#2383e2] text-white text-sm font-bold rounded-md hover:bg-[#2383e2]/90 transition-colors">登录解锁 AI 深度解读</button>
                             ) : (
                                 <button onClick={handleInterpret} disabled={isInterpreting || membershipPending} className="inline-flex items-center gap-2 px-8 py-2.5 bg-[#2383e2] text-white text-sm font-bold rounded-md hover:bg-[#2383e2]/90 transition-all active:scale-95 disabled:opacity-50"><Send className="w-4 h-4" />获取 AI 深度洞察</button>
                             )}
@@ -373,7 +372,6 @@ function TarotResultContent() {
                 )}
             </div>
 
-            <AuthModal isOpen={showAuthModal} onClose={() => setShowAuthModal(false)} />
             <CreditsModal isOpen={showCreditsModal} onClose={() => setShowCreditsModal(false)} />
             {knowledgeBaseEnabled && readingId && <AddToKnowledgeBaseModal open={kbModalOpen} onClose={() => setKbModalOpen(false)} sourceTitle={question || selectedSpread?.name || '塔罗占卜'} sourceType="tarot_reading" sourceId={readingId} />}
             <CopyTextModal

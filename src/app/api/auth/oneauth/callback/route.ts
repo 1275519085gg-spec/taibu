@@ -7,8 +7,11 @@ export async function GET(request: NextRequest) {
   const origin = getOneAuthAppOrigin();
   if (!origin) return jsonError('OneAuth 登录尚未配置', 503);
 
+  const params = request.nextUrl.searchParams;
+  const login = consumeOneAuthLogin(params.get('state'), request.cookies.get(ONEAUTH_STATE_COOKIE)?.value);
+
   function finish(error?: string) {
-    const url = new URL(error ? '/auth/callback' : '/', origin!);
+    const url = new URL(error ? '/auth/callback' : (login?.returnTo ?? '/'), origin!);
     if (error) url.searchParams.set('oneauth_error', error);
     const response = NextResponse.redirect(url, 303);
     response.headers.set('Cache-Control', 'no-store');
@@ -19,15 +22,13 @@ export async function GET(request: NextRequest) {
     return response;
   }
 
-  const params = request.nextUrl.searchParams;
-  const callback = consumeOneAuthLogin(params.get('state'), request.cookies.get(ONEAUTH_STATE_COOKIE)?.value);
   const token = params.get('token');
-  if (!callback || !token || params.getAll('state').length !== 1 || params.getAll('token').length !== 1) {
+  if (!login || !token || params.getAll('state').length !== 1 || params.getAll('token').length !== 1) {
     return finish('invalid');
   }
 
   try {
-    const email = await verifyOneAuthIdentity(token, callback);
+    const email = await verifyOneAuthIdentity(token, login.callback);
     const adminClient = getAuthAdminClient();
     if (!adminClient) return finish('unavailable');
 

@@ -1,5 +1,5 @@
 /**
- * 认证弹窗组件
+ * 原账号认证表单
  * 
  * 支持登录、注册、忘记密码切换
  * Phase 3 增强：OTP验证码登录/注册、密码强度验证、登录限制
@@ -7,9 +7,8 @@
 'use client';
 
 import { useReducer, useEffect, useCallback, useRef } from 'react';
-import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { X, Lock, User, ArrowLeft, RefreshCw, Eye, EyeOff } from 'lucide-react';
+import { Lock, User, ArrowLeft, RefreshCw, Eye, EyeOff } from 'lucide-react';
 import { SoundWaveLoader } from '@/components/ui/SoundWaveLoader';
 import {
     signInWithEmailProtected,
@@ -27,12 +26,6 @@ import { OAuthButtons } from '@/components/auth/OAuthButtons';
 
 type AuthMode = 'login' | 'register' | 'forgot' | 'verify-register' | 'verify-login' | 'set-password' | 'verify-reset' | 'reset-password';
 type LoginMethod = 'password' | 'otp';
-
-interface AuthModalProps {
-    isOpen: boolean;
-    onClose: () => void;
-    onSuccess?: () => void;
-}
 
 // --- useReducer state & actions ---
 interface AuthState {
@@ -131,8 +124,7 @@ const EMAIL_SUFFIXES = [
     '@foxmail.com',
 ];
 
-export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
-    const router = useRouter();
+export function LegacyAuthForm() {
     const [state, dispatch] = useReducer(authReducer, initialAuthState);
     const verifyingRef = useRef(false);
 
@@ -161,13 +153,9 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
         dispatch({ type: 'SWITCH_MODE', mode: newMode });
     }, []);
 
-    if (!isOpen) return null;
-
     // 认证成功后的统一处理
     const completeAuth = () => {
-        onSuccess?.();
-        onClose();
-        router.refresh();
+        window.location.replace('/');
     };
 
     // 发送验证码
@@ -524,15 +512,8 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
     };
 
     return (
-        <div className="fixed inset-0 z-[120] flex items-center justify-center" role="dialog" aria-modal="true">
-            {/* 背景遮罩 */}
-            <div
-                className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-                onClick={onClose}
-            />
-
-            {/* 弹窗内容 */}
-            <div className="relative w-full max-w-md mx-4 bg-background rounded-2xl border border-border shadow-2xl animate-fade-in">
+        <div className="flex min-h-[60vh] items-center justify-center px-4 py-8">
+            <div className="w-full max-w-md rounded-2xl border border-border bg-background">
                 {/* 头部 */}
                 <div className="flex items-center justify-between p-6 border-b border-border">
                     <div className="flex items-center gap-2">
@@ -546,12 +527,6 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
                         )}
                         <h2 className="text-xl font-bold">{getTitle()}</h2>
                     </div>
-                    <button
-                        onClick={onClose}
-                        className="p-2 rounded-lg hover:bg-background-secondary transition-colors"
-                    >
-                        <X className="w-5 h-5" />
-                    </button>
                 </div>
 
                 {/* 表单 */}

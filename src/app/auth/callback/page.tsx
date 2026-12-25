@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 
 /**
  * Magic Link / Email OTP 落地页。
@@ -20,6 +21,7 @@ import { useRouter } from 'next/navigation';
  */
 export default function AuthCallbackPage() {
   const router = useRouter();
+  const [showLegacyLogin, setShowLegacyLogin] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -35,6 +37,7 @@ export default function AuthCallbackPage() {
 
       const oneAuthError = queryParams.get('oneauth_error');
       if (oneAuthError) {
+        setShowLegacyLogin(oneAuthError === 'existing');
         setError(oneAuthError === 'existing'
           ? '此邮箱已有太卜账号，请使用原登录方式。'
           : 'OneAuth 登录未完成，请返回首页重试。');
@@ -119,6 +122,7 @@ export default function AuthCallbackPage() {
           <>
             <h1 style={{ fontSize: 20, marginBottom: 12 }}>登录失败</h1>
             <p style={{ color: '#666', lineHeight: 1.6 }}>{error}</p>
+            {showLegacyLogin && <p className="mt-4"><Link href="/auth/login" className="text-accent underline">使用原账号登录</Link></p>}
             <button
               type="button"
               onClick={() => router.replace('/')}

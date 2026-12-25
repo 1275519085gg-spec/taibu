@@ -14,8 +14,8 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useSearchParams, useRouter } from 'next/navigation';
 import { Bell, LogIn } from 'lucide-react';
-import { useState, useCallback, useMemo, Suspense } from 'react';
-import { AuthModal } from '@/components/auth/AuthModal';
+import { useCallback, useMemo, Suspense } from 'react';
+import { startOneAuthLogin } from '@/lib/auth';
 import { SidebarUserCard } from '@/components/layout/UserMenu';
 import { SidebarConversations } from '@/components/layout/SidebarConversations';
 import { useSessionSafe } from '@/components/providers/ClientProviders';
@@ -96,7 +96,6 @@ function SidebarInner() {
     const { isFeatureEnabled, isLoading: featureLoading, loaded: featureLoaded, error: featureError, refresh: refreshFeatures } = useFeatureToggles();
     const { handleNewChat } = useConversationList();
     const { openAnnouncementCenter, announcementPromptCount } = useAnnouncementCenterSafe();
-    const [showAuthModal, setShowAuthModal] = useState(false);
     const isNavLoading = featureLoading;
     const notificationsEnabled = isFeatureEnabled('notifications');
     const unreadCount = useNotificationUnreadCount(user?.id ?? null, {
@@ -258,7 +257,7 @@ function SidebarInner() {
                         <SidebarUserCard user={user} />
                     ) : (
                         <button
-                            onClick={() => setShowAuthModal(true)}
+                            onClick={startOneAuthLogin}
                             className="
                                 flex items-center gap-1.5 px-3 py-2 justify-center rounded-md w-full
                                 text-sm font-medium
@@ -273,10 +272,6 @@ function SidebarInner() {
                     )}
                 </div>
             </aside>
-            <AuthModal
-                isOpen={showAuthModal}
-                onClose={() => setShowAuthModal(false)}
-            />
         </>
     );
 }

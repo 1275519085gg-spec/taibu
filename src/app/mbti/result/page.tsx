@@ -17,7 +17,7 @@ import { ModelSelector } from '@/components/ui/ModelSelector';
 import { DEFAULT_MODEL_ID } from '@/lib/ai/ai-config';
 import { useSessionMembership } from '@/lib/hooks/useSessionMembership';
 import { ThinkingBlock } from '@/components/chat/ThinkingBlock';
-import { AuthModal } from '@/components/auth/AuthModal';
+import { startOneAuthLogin } from '@/lib/auth';
 import { AddToKnowledgeBaseModal } from '@/components/knowledge-base/AddToKnowledgeBaseModal';
 import { useKnowledgeBaseFeatureEnabled } from '@/components/knowledge-base/useKnowledgeBaseFeatureEnabled';
 import { readSessionJSON } from '@/lib/cache/session-storage';
@@ -47,7 +47,6 @@ function MBTIResultContent() {
     const [selectedModel, setSelectedModel] = useState(DEFAULT_MODEL_ID);
     const [reasoningEnabled, setReasoningEnabled] = useState(false);
     const [conversationId, setConversationId] = useState<string | null>(null);
-    const [showAuthModal, setShowAuthModal] = useState(false);
     const [kbModalOpen, setKbModalOpen] = useState(false);
     const [showCreditsModal, setShowCreditsModal] = useState(false);
     const streaming = useStreamingResponse();
@@ -85,7 +84,7 @@ function MBTIResultContent() {
     });
 
     const handleGetAIAnalysis = async () => {
-        if (!result || !user) { if (!user) setShowAuthModal(true); return; }
+        if (!result || !user) { if (!user) startOneAuthLogin(); return; }
         setLoadingAI(true); streaming.reset(); setError(null); setAnalysisReasoning(null); setAiAnalysis(null);
         try {
             const baseBody = { type: result.type, scores: result.scores, percentages: result.percentages, readingId: result.readingId };
@@ -170,7 +169,7 @@ function MBTIResultContent() {
                                 {checkingAuth ? <SoundWaveLoader variant="inline" /> : !user ? (
                                     <div className="max-w-sm mx-auto space-y-4">
                                         <p className="text-sm text-foreground/40">登录后即可获取基于您性格维度的专属 AI 深度分析</p>
-                                        <button onClick={() => setShowAuthModal(true)} className="w-full py-2 bg-[#2383e2] text-white text-sm font-medium rounded-md hover:bg-[#2383e2]/90 transition-colors">立即登录</button>
+                                        <button onClick={startOneAuthLogin} className="w-full py-2 bg-[#2383e2] text-white text-sm font-medium rounded-md hover:bg-[#2383e2]/90 transition-colors">立即登录</button>
                                     </div>
                                 ) : (
                                     <button onClick={handleGetAIAnalysis} disabled={loadingAI} className="inline-flex items-center gap-2 px-8 py-2.5 bg-[#2383e2] text-white text-sm font-bold rounded-md hover:bg-[#2383e2]/90 transition-all active:scale-95"><Sparkles className="w-4 h-4" />获取 AI 深度分析</button>
@@ -195,7 +194,6 @@ function MBTIResultContent() {
                 )}
             </div>
 
-            <AuthModal isOpen={showAuthModal} onClose={() => setShowAuthModal(false)} />
             <CreditsModal isOpen={showCreditsModal} onClose={() => setShowCreditsModal(false)} />
             {knowledgeBaseEnabled && readingId && <AddToKnowledgeBaseModal open={kbModalOpen} onClose={() => setKbModalOpen(false)} sourceTitle={`MBTI - ${result.type}`} sourceType="mbti_reading" sourceId={readingId} />}
         </div>
