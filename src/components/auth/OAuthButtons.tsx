@@ -34,6 +34,12 @@ export function OAuthButtons() {
                 </svg>
                 Linux DO 登录
             </button>
+            <a
+                href="/api/auth/oneauth"
+                className="w-full py-3 rounded-xl border border-border bg-background-secondary hover:bg-background-secondary/80 font-medium transition-colors flex items-center justify-center gap-2 text-sm"
+            >
+                OneAuth 统一登录
+            </a>
         </>
     );
 }

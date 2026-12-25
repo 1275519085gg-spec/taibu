@@ -42,6 +42,10 @@ const nextConfig: NextConfig = {
                     { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
                 ],
             },
+            {
+                source: '/api/auth/oneauth/callback',
+                headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }],
+            },
         ];
     },
 };

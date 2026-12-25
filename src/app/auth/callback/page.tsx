@@ -33,6 +33,14 @@ export default function AuthCallbackPage() {
       );
       const queryParams = new URLSearchParams(window.location.search);
 
+      const oneAuthError = queryParams.get('oneauth_error');
+      if (oneAuthError) {
+        setError(oneAuthError === 'existing'
+          ? '此邮箱已有太卜账号，请使用原登录方式。'
+          : 'OneAuth 登录未完成，请返回首页重试。');
+        return;
+      }
+
       const accessToken = hashParams.get('access_token');
       const refreshToken = hashParams.get('refresh_token');
       const errorDescription =
