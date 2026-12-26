@@ -169,7 +169,7 @@ export function getModelConfig(modelId: string): AIModelConfig | undefined {
   return models.find((model) => model.id === modelId);
 }
 
-export const DEFAULT_MODEL_ID = 'MiniMax-M3';
+export const DEFAULT_MODEL_ID = 'gpt-6.2-sol';
 export const DEFAULT_VISION_MODEL_ID = 'gemma-4-31b';
 export const DEFAULT_EMBEDDING_MODEL_ID = process.env.KNOWLEDGE_BASE_EMBEDDING_MODEL_ID || 'text-embedding-v4';
 export const DEFAULT_RERANK_MODEL_ID = process.env.KNOWLEDGE_BASE_RERANK_MODEL_ID || 'qwen3-rerank';
