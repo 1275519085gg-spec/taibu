@@ -38,10 +38,19 @@ export function getManagedEndpointPath(usageType: AIUsageType): string {
   }
 }
 
-export function buildManagedApiUrl(baseUrl: string | null | undefined, usageType: AIUsageType): string {
+export function buildManagedApiUrl(
+  baseUrl: string | null | undefined,
+  usageType: AIUsageType,
+  transport: AITransport = DEFAULT_AI_TRANSPORT,
+): string {
   const normalizedBaseUrl = trimTrailingSlash((baseUrl || '').trim());
   if (!normalizedBaseUrl) {
     return '';
+  }
+
+  if (transport === 'openai_responses' && (usageType === 'chat' || usageType === 'vision')) {
+    if (normalizedBaseUrl.endsWith('/responses')) return normalizedBaseUrl;
+    return `${normalizedBaseUrl}/responses`;
   }
 
   const endpoint = getManagedEndpointPath(usageType);

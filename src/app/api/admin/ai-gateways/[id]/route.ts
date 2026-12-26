@@ -6,7 +6,6 @@
 import { NextRequest } from 'next/server';
 import { requireAdminUser, jsonError, jsonOk, getSystemAdminClient } from '@/lib/api-utils';
 import { clearModelCache } from '@/lib/server/ai-config';
-import { DEFAULT_AI_TRANSPORT } from '@/lib/ai/source-runtime';
 
 type RouteContext = {
     params: Promise<{ id: string }>;
@@ -29,8 +28,8 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
         if (body.baseUrl !== undefined) updateData.base_url = body.baseUrl;
         if (body.apiKeyEnvVar !== undefined) updateData.api_key_env_var = body.apiKeyEnvVar;
         if (body.transport !== undefined) {
-            if (body.transport !== DEFAULT_AI_TRANSPORT) {
-                return jsonError('仅支持 OpenAI 兼容传输协议', 400);
+            if (!['openai_compatible', 'openai_responses'].includes(body.transport)) {
+                return jsonError('不支持的 AI 传输协议', 400);
             }
             updateData.transport = body.transport;
         }

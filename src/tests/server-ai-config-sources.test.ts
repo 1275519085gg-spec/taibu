@@ -1,8 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { buildManagedApiUrl } from '../lib/ai/source-runtime';
 
 process.env.NEXT_PUBLIC_SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || 'http://localhost';
 process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'test-anon';
+
+test('Responses gateways use the Responses endpoint', () => {
+  assert.equal(buildManagedApiUrl('https://api.kkai.win/v1', 'chat', 'openai_responses'), 'https://api.kkai.win/v1/responses');
+  assert.equal(buildManagedApiUrl('https://api.kkai.win/v1/responses', 'chat', 'openai_responses'), 'https://api.kkai.win/v1/responses');
+  assert.equal(buildManagedApiUrl('https://api.minimax.io/v1', 'chat'), 'https://api.minimax.io/v1/chat/completions');
+});
 
 test('server ai-config should order enabled sources with active source first and expose source list', async (t) => {
   const supabaseServerModule = require('../lib/supabase-server') as any;

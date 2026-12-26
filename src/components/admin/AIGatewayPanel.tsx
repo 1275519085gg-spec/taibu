@@ -18,7 +18,7 @@ interface AIGateway {
     baseUrl: string;
     apiKeyEnvVar: string;
     hasApiKey: boolean;
-    transport: 'openai_compatible';
+    transport: 'openai_compatible' | 'openai_responses';
     isEnabled: boolean;
     notes: string | null;
 }
@@ -189,6 +189,18 @@ export function AIGatewayPanel() {
                                         className="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm"
                                     />
                                 </div>
+                                <div>
+                                    <label className="block text-xs text-foreground-secondary mb-1">传输协议</label>
+                                    <select
+                                        value={gateway.transport}
+                                        onChange={(event) => updateGatewayField(gateway.id, 'transport', event.target.value as AIGateway['transport'])}
+                                        disabled={isUpdating}
+                                        className="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm"
+                                    >
+                                        <option value="openai_compatible">Chat Completions</option>
+                                        <option value="openai_responses">Responses</option>
+                                    </select>
+                                </div>
                                 <div className="col-span-2">
                                     <label className="block text-xs text-foreground-secondary mb-1">Base URL</label>
                                     <input
@@ -199,7 +211,7 @@ export function AIGatewayPanel() {
                                         className="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm"
                                     />
                                     <p className="text-[11px] text-foreground-secondary mt-1">
-                                        填 OpenAI 兼容 Base URL，系统会按 chat / embedding / rerank 自动拼接接口路径。
+                                        填网关 Base URL。接口路径由传输协议决定。
                                     </p>
                                 </div>
                                 <div className="col-span-2">

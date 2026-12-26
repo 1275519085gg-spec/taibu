@@ -123,7 +123,11 @@ function buildSourcesForModel(row: DBModelRow): AIModelSourceConfig[] {
       return {
         sourceKey: gateway.gateway_key,
         sourceName: gateway.display_name || gateway.gateway_key,
-        apiUrl: buildManagedApiUrl(gateway.base_url, usageType),
+        apiUrl: buildManagedApiUrl(
+          gateway.base_url,
+          usageType,
+          (gateway.transport as AIModelConfig['transport']) || DEFAULT_AI_TRANSPORT,
+        ),
         apiKeyEnvVar: gateway.api_key_env_var || '',
         modelIdOverride: binding.model_id_override || row.model_key,
         reasoningModelId: binding.reasoning_model_id || undefined,

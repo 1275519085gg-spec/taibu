@@ -266,7 +266,7 @@ export type AIVendor = KnownAIVendor | (string & {});
 export type AIUsageType = 'chat' | 'vision' | 'embedding' | 'rerank';
 
 /** AI 来源传输协议 */
-export type AITransport = 'openai_compatible';
+export type AITransport = 'openai_compatible' | 'openai_responses';
 
 /** AI 来源路由模式 */
 export type AIRoutingMode = 'auto' | 'newapi' | 'octopus';

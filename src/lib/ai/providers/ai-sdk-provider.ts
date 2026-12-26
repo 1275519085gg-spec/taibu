@@ -66,8 +66,9 @@ export function createModelFromConfig(
         ? config.reasoningModelId
         : config.modelId;
 
-    // For OpenAI-compatible gateways (NewAPI/Octopus), use chat-completions mode.
-    return provider.chat(modelId);
+    return config.transport === 'openai_responses'
+        ? provider.responses(modelId)
+        : provider.chat(modelId);
 }
 
 /**
@@ -165,6 +166,8 @@ function buildProviderOptions(
         Object.assign(providerOptions, config.customParameters);
     }
 
+    if (config.transport === 'openai_responses') providerOptions.store = false;
+
     if (Object.keys(providerOptions).length === 0) return undefined;
 
     return { openai: providerOptions };
@@ -180,6 +183,14 @@ export async function callWithAISDK(
     config: AIModelConfig,
     options?: AIProviderOptions,
 ): Promise<{ text: string; reasoning?: string }> {
+    if (config.transport === 'openai_responses') {
+        const response = streamWithAISDK(model, messages, systemPrompt, config, options);
+        for await (const part of response.fullStream) {
+            if (part.type === 'error') throw part.error;
+        }
+        return { text: await response.text, reasoning: await response.reasoningText };
+    }
+
     // Gemini OpenAI-compat endpoint rejects frequency_penalty / presence_penalty
     const supportsPenalties = config.sourceKey !== 'gemini';
     const result = await generateText({
@@ -219,15 +230,17 @@ export function streamWithAISDK(
     options?: AIProviderOptions,
 ) {
     // Gemini OpenAI-compat endpoint rejects frequency_penalty / presence_penalty
-    const supportsPenalties = config.sourceKey !== 'gemini';
+    const supportsPenalties = config.sourceKey !== 'gemini' && config.transport !== 'openai_responses';
     const result = streamText({
         model,
         system: systemPrompt,
         messages,
         maxRetries: 0,
-        temperature: options?.temperature ?? config.defaultTemperature ?? 0.7,
         maxOutputTokens: options?.maxTokens ?? config.defaultMaxTokens ?? undefined,
-        topP: config.defaultTopP ?? undefined,
+        ...(config.transport === 'openai_responses' ? {} : {
+            temperature: options?.temperature ?? config.defaultTemperature ?? 0.7,
+            topP: config.defaultTopP ?? undefined,
+        }),
         ...(supportsPenalties ? {
             presencePenalty: config.defaultPresencePenalty ?? undefined,
             frequencyPenalty: config.defaultFrequencyPenalty ?? undefined,
@@ -402,7 +415,11 @@ function normalizeBaseUrl(apiUrl: string): string {
         parsed.hash = '';
         let pathname = parsed.pathname.replace(/\/+$/u, '');
 
-        if (pathname.endsWith('/v1/chat/completions')) {
+        if (pathname.endsWith('/v1/responses')) {
+            pathname = pathname.replace(/\/v1\/responses$/u, '');
+        } else if (pathname.endsWith('/responses')) {
+            pathname = pathname.replace(/\/responses$/u, '');
+        } else if (pathname.endsWith('/v1/chat/completions')) {
             pathname = pathname.replace(/\/v1\/chat\/completions$/u, '');
         } else if (pathname.endsWith('/chat/completions')) {
             pathname = pathname.replace(/\/chat\/completions$/u, '');
