@@ -15,7 +15,7 @@ CREATE OR REPLACE FUNCTION public.create_analysis_conversation_with_history_as_s
 RETURNS text
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public, pg_temp
+SET search_path = ''
 AS $$
 DECLARE
     v_conversation_id uuid;
@@ -25,6 +25,10 @@ DECLARE
     v_ts              timestamptz;
     v_metadata        jsonb;
 BEGIN
+    IF auth.role() IS DISTINCT FROM 'service_role' AND NOT public.is_admin_user() THEN
+        RAISE EXCEPTION 'Administrator privileges required' USING ERRCODE = '42501';
+    END IF;
+
     -- 1. 创建对话记录
     INSERT INTO public.conversations (user_id, personality, title, source_type, source_data)
     VALUES (p_user_id, p_personality, p_title, p_source_type, p_source_data)

@@ -20,6 +20,11 @@ creation, protect credits/admin fields, retain anonymous read access only to
 public configuration, provide bounded login-attempt accounting and limit
 public account creation to ten per IP each day.
 
+For the AI analysis workflow, also apply `20260506_create_analysis_conversation_with_history.sql`
+and `20261226_0100_restore_analysis_credit_rpcs.sql` after the account permissions
+migration. Apply `20261226_0200_add_codex_responses_gateway.sql` to provision the
+Codex model and configure `CODEX_API_KEY` in the private Web environment.
+
 Email signup currently auto-confirms. SMTP and OAuth providers, including
 WeChat, are not configured. Enable them only after supplying provider
 credentials and a delivery configuration.
