@@ -11,7 +11,7 @@ type UserRecordEnsureClient = {
   };
 };
 
-export function buildUserRecordSeed(user: UserRecordSeedInput) {
+export function buildUserRecordSeed(user: UserRecordSeedInput, initialCredits = 1) {
   return {
     id: user.id,
     nickname: typeof user.user_metadata?.nickname === 'string' && user.user_metadata.nickname.trim().length > 0
@@ -21,17 +21,18 @@ export function buildUserRecordSeed(user: UserRecordSeedInput) {
       ? user.user_metadata.avatar_url
       : null,
     membership: 'free' as const,
-    ai_chat_count: 1,
+    ai_chat_count: initialCredits,
   };
 }
 
 export async function ensureUserRecordRow(
   supabase: UserRecordEnsureClient,
   user: UserRecordSeedInput,
+  initialCredits?: number,
 ): Promise<{ ok: true } | { ok: false; error: unknown }> {
   const { error } = await supabase
     .from('users')
-    .upsert(buildUserRecordSeed(user), {
+    .upsert(buildUserRecordSeed(user, initialCredits), {
       onConflict: 'id',
       ignoreDuplicates: true,
     });

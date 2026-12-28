@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from 'next/server';
 import { createAnonClient, getAuthAdminClient, jsonError } from '@/lib/api-utils';
 import { setSessionCookies } from '@/lib/auth-session';
+import { ensureUserRecordRow } from '@/lib/user/profile-record';
 import { consumeOneAuthLogin, getOneAuthAppOrigin, ONEAUTH_CALLBACK_PATH, ONEAUTH_STATE_COOKIE, verifyOneAuthIdentity } from '@/lib/oauth/oneauth';
 
 export async function GET(request: NextRequest) {
@@ -37,7 +38,7 @@ export async function GET(request: NextRequest) {
     const { error: createError } = await adminClient.auth.admin.createUser({
       email,
       email_confirm: true,
-      app_metadata: { taibu_oneauth_email: email },
+      app_metadata: { taibu_oneauth_email: email, taibu_oneauth_welcome_credits: true },
     });
     if (createError && createError.code !== 'email_exists' && createError.code !== 'user_already_exists') {
       return finish('unavailable');
@@ -52,6 +53,13 @@ export async function GET(request: NextRequest) {
       token_hash: data.properties.hashed_token,
     });
     if (verifyError || !verified.session || verified.user?.id !== data.user.id) return finish('unavailable');
+
+    // Insert only on first login. If signup was interrupted, a retry can finish
+    // creating the profile without topping up an existing balance.
+    if (data.user.app_metadata.taibu_oneauth_welcome_credits === true) {
+      const profile = await ensureUserRecordRow(adminClient, verified.user, 5);
+      if (!profile.ok) return finish('unavailable');
+    }
 
     const response = finish();
     setSessionCookies(response, verified.session);
